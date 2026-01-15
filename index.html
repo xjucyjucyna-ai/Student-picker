@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pick 2 Students</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --accent: #22c55e;
+      --accent-2: #60a5fa;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Khmer OS", sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #0b1224 0%, var(--bg) 60%);
+      color: var(--text);
+    }
+    .container {
+      max-width: 960px; margin: 40px auto; padding: 24px;
+    }
+    .card {
+      background: linear-gradient(180deg, #0d1326 0%, var(--panel) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    h1 {
+      font-size: 28px; margin: 0 0 8px; letter-spacing: 0.3px;
+    }
+    .subtitle { color: var(--muted); margin-bottom: 18px; }
+    .grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #0f1a33;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    input[type="text"], textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b142b; color: var(--text);
+      outline: none;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    button {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0b142b; color: var(--text); cursor: pointer; font-weight: 600;
+      transition: transform 0.05s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    button:hover { background: #0e1a36; border-color: #2b3b5f; }
+    button:active { transform: scale(0.98); }
+    .primary { background: linear-gradient(90deg, var(--accent) 0%, #16a34a 100%); color: #06210f; border-color: #14532d; }
+    .secondary { background: linear-gradient(90deg, var(--accent-2) 0%, #3b82f6 100%); color: #061427; border-color: #1e3a8a; }
+    .danger { background: linear-gradient(90deg, var(--danger) 0%, #dc2626 100%); color: #2b0a0a; border-color: #7f1d1d; }
+    .list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 10px;
+    }
+    .chip {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 999px; background: #0b142b;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .chip .remove {
+      background: transparent; border: none; color: #ef4444; font-weight: 700; cursor: pointer;
+    }
+    .result {
+      display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap;
+    }
+    .winner {
+      font-size: 22px; font-weight: 800; padding: 10px 14px; border-radius: 12px;
+      background: #052b1a; border: 1px solid #14532d; color: #86efac;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .history { margin-top: 12px; }
+    .history-item {
+      padding: 8px 10px; border: 1px dashed #334155; border-radius: 10px; margin-bottom: 8px; background: #0b142b;
+    }
+    .footer { margin-top: 18px; color: var(--muted); font-size: 12px; }
+    .toggle {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b142b; cursor: pointer; user-select: none;
+    }
+    .toggle input { accent-color: #22c55e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Pick 2 Students</h1>
+      <div class="subtitle">Add names, then draw two unique students—no repeats until you reset.</div>
+
+      <div class="grid">
+        <div class="panel">
+          <label for="nameInput">Add a single name</label>
+          <div class="row">
+            <input id="nameInput" type="text" placeholder="e.g., Dara" />
+            <button class="primary" id="addBtn">Add</button>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label for="bulkInput">Bulk add (one per line or comma-separated)</label>
+            <textarea id="bulkInput" placeholder="Sokha, Vanna, Chenda
+Sophea
+Rithy"></textarea>
+            <div class="row">
+              <button class="secondary" id="bulkAddBtn">Import</button>
+              <button id="sampleBtn">Load sample</button>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label class="toggle">
+              <input type="checkbox" id="avoidRepeats" checked />
+              Avoid repeats until reset
+            </label>
+          </div>
+
+          <div class="footer small">Tip: You can paste your class list from Excel or a text file.</div>
+        </div>
+
+        <div class="panel">
+          <label>Current students</label>
+          <div id="studentList" class="list"></div>
+          <div class="row" style="margin-top:12px;">
+            <button class="danger" id="clearBtn">Clear all</button>
+            <button id="shuffleBtn">Shuffle</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <label>Draw</label>
+        <div class="row">
+          <button class="primary" id="drawBtn">Pick 2</button>
+          <button id="resetHistoryBtn">Reset drawn history</button>
+        </div>
+        <div id="result" class="result"></div>
+        <div id="status" class="small muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="panel history">
+        <label>History</label>
+        <div id="historyList"></div>
+      </div>
+
+      <div class="footer">Made for quick classroom use—fast, fair, and simple.</div>
+    </div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById('nameInput');
+    const addBtn = document.getElementById('addBtn');
+    const bulkInput = document.getElementById('bulkInput');
+    const bulkAddBtn = document.getElementById('bulkAddBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const studentListEl = document.getElementById('studentList');
+    const clearBtn = document.getElementById('clearBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const drawBtn = document.getElementById('drawBtn');
+    const resultEl = document.getElementById('result');
+    const statusEl = document.getElementById('status');
+    const historyListEl = document.getElementById('historyList');
+    const resetHistoryBtn = document.getElementById('resetHistoryBtn');
+    const avoidRepeatsEl = document.getElementById('avoidRepeats');
+
+    let students = [];
+    let drawnSet = new Set(); // track names already drawn (when avoidRepeats is on)
+
+    function normalizeName(s) {
+      return s.trim().replace(/\s+/g, ' ');
+    }
+
+    function renderStudents() {
+      studentListEl.innerHTML = '';
+      students.forEach((name, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.innerHTML = `
+          <span>${name}</span>
+          <button class="remove" title="Remove" data-index="${idx}">×</button>
+        `;
+        studentListEl.appendChild(chip);
+      });
+    }
+
+    function renderHistory() {
+      historyListEl.innerHTML = '';
+      if (drawnSet.size === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'small muted';
+        empty.textContent = 'No draws yet.';
+        historyListEl.appendChild(empty);
+        return;
+      }
+      const grouped = Array.from(drawnSet);
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.textContent = grouped.join(', ');
+      historyListEl.appendChild(item);
+    }
+
+    function addName(name) {
+      const n = normalizeName(name);
+      if (!n) return;
+      // prevent exact duplicates (case-insensitive)
+      const exists = students.some(s => s.toLowerCase() === n.toLowerCase());
+      if (exists) {
+        status('Name already exists: ' + n, true);
+        return;
+      }
+      students.push(n);
+      renderStudents();
+      status('Added: ' + n);
+    }
+
+    function bulkAdd(text) {
+      const raw = text.split(/[\n,]/).map(normalizeName).filter(Boolean);
+      let added = 0, skipped = 0;
+      raw.forEach(n => {
+        const exists = students.some(s => s.toLowerCase() === n.toLowerCase());
+        if (!exists) { students.push(n); added++; } else { skipped++; }
+      });
+      renderStudents();
+      status(`Imported ${added} name(s). Skipped ${skipped} duplicate(s).`);
+    }
+
+    function status(msg, warn=false) {
+      statusEl.textContent = msg;
+      statusEl.style.color = warn ? '#fca5a5' : '#9ca3af';
+    }
+
+    function shuffle() {
+      for (let i = students.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [students[i], students[j]] = [students[j], students[i]];
+      }
+      renderStudents();
+      status('Shuffled list.');
+    }
+
+    function pickTwo() {
+      resultEl.innerHTML = '';
+      if (students.length < 2) {
+        status('Need at least 2 students to draw.', true);
+        return;
+      }
+
+      const avoidRepeats = avoidRepeatsEl.checked;
+      const pool = avoidRepeats
+        ? students.filter(s => !drawnSet.has(s))
+        : [...students];
+
+      if (pool.length < 2) {
+        status('Not enough available names left. Reset history or disable repeats.', true);
+        return;
+      }
+
+      // pick two unique from pool
+      const i = Math.floor(Math.random() * pool.length);
+      let j = Math.floor(Math.random() * (pool.length - 1));
+      if (j >= i) j++; // ensure j != i
+
+      const a = pool[i], b = pool[j];
+
+      // show result
+      [a, b].forEach(w => {
+        const tag = document.createElement('div');
+        tag.className = 'winner';
+        tag.textContent = w;
+        resultEl.appendChild(tag);
+      });
+
+      // update history
+      if (avoidRepeats) {
+        drawnSet.add(a);
+        drawnSet.add(b);
+        renderHistory();
+      }
+      status('Draw complete.');
+    }
+
+    function resetHistory() {
+      drawnSet.clear();
+      renderHistory();
+      status('History reset. All names are eligible again.');
+    }
+
+    // Events
+    addBtn.addEventListener('click', () => {
+      addName(nameInput.value);
+      nameInput.value = '';
+      nameInput.focus();
+    });
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { addName(nameInput.value); nameInput.value=''; }
+    });
+    bulkAddBtn.addEventListener('click', () => bulkAdd(bulkInput.value));
+    sampleBtn.addEventListener('click', () => {
+      bulkInput.value = `Sovathna, Dara, Sokha, Vanna, Chenda
+Sophea
+Rithy, Sreyneang, Pisey`;
+    });
+    clearBtn.addEventListener('click', () => {
+      if (!confirm('Clear all students?')) return;
+      students = [];
+      renderStudents();
+      status('Cleared all names.');
+    });
+    shuffleBtn.addEventListener('click', shuffle);
+    drawBtn.addEventListener('click', pickTwo);
+    resetHistoryBtn.addEventListener('click', resetHistory);
+    studentListEl.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove')) {
+        const idx = Number(e.target.dataset.index);
+        const removed = students.splice(idx, 1)[0];
+        drawnSet.delete(removed);
+        renderStudents();
+        renderHistory();
+        status('Removed: ' + removed);
+      }
+    });
+
+    // Initial render
+    renderStudents();
+    renderHistory();
+  </script>
+</body>
+</html>
